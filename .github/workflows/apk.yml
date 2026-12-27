@@ -1,0 +1,12 @@
+name: APK direto
+on: [push, workflow_dispatch]
+permissions: {contents: write, actions: read}
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh run download $(gh run list -w build.yml -s success -L1 --json databaseId -q '.[0].databaseId') -n miro-apk
+      - run: mv app-debug.apk miro.apk && gh release create apk-$GITHUB_RUN_NUMBER miro.apk
